@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Final de Contrato CEPEMAR</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#00ffcc">
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #111;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      flex-direction: column;
+      gap: 30px;
+      margin: 0;
+      padding: 10px;
+      box-sizing: border-box;
+    }
+    .timer {
+      text-align: center;
+    }
+    .timer h1 {
+      font-size: 2rem;
+      margin-bottom: 20px;
+      color: #00ffcc;
+    }
+    .digital-display {
+      background: #000;
+      padding: 20px 30px;
+      border-radius: 10px;
+      font-family: "Courier New", monospace;
+      font-size: 2rem;
+      color: #00ffcc;
+      text-shadow: 0 0 10px #00ffcc;
+      display: inline-block;
+      min-width: 280px;
+    }
+    .progress-container {
+      width: 90%;
+      max-width: 600px;
+      background: #333;
+      border-radius: 15px;
+      overflow: hidden;
+      height: 35px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+      position: relative;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00ffcc, #0099ff);
+      transition: width 1s linear;
+    }
+    .progress-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-weight: bold;
+      color: #fff;
+      font-size: 1rem;
+    }
+    @media (max-width: 480px) {
+      .timer h1 {
+        font-size: 1.5rem;
+      }
+      .digital-display {
+        font-size: 1.3rem;
+        padding: 15px 20px;
+        min-width: 220px;
+      }
+      .progress-container {
+        height: 25px;
+      }
+      .progress-text {
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="timer">
+    <h1>Final de Contrato CEPEMAR</h1>
+    <div class="digital-display" id="display">
+      00d : 00h : 00m : 00s
+    </div>
+  </div>
+
+  <div class="progress-container">
+    <div class="progress-bar" id="progress"></div>
+    <div class="progress-text" id="progress-text">0%</div>
+  </div>
+
+  <script>
+    const inicio = new Date("2025-09-16T00:00:00").getTime();
+    const fim = new Date("2025-10-25T00:00:00").getTime();
+
+    function atualizarContador() {
+      const agora = new Date().getTime();
+      const distancia = fim - agora;
+
+      if (distancia <= 0) {
+        document.getElementById("display").innerText = "00d : 00h : 00m : 00s";
+        document.querySelector(".timer").innerHTML = "<h1>Contrato Encerrado 🎉</h1>";
+        document.getElementById("progress").style.width = "100%";
+        document.getElementById("progress-text").innerText = "100%";
+        return;
+      }
+
+      const dias = Math.floor(distancia / (1000 * 60 * 60 * 24));
+      const horas = Math.floor((distancia % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutos = Math.floor((distancia % (1000 * 60 * 60)) / (1000 * 60));
+      const segundos = Math.floor((distancia % (1000 * 60)) / 1000);
+
+      document.getElementById("display").innerText =
+        `${dias}d : ${String(horas).padStart(2,"0")}h : ${String(minutos).padStart(2,"0")}m : ${String(segundos).padStart(2,"0")}s`;
+
+      const total = fim - inicio;
+      const percorrido = agora - inicio;
+      const progresso = Math.min((percorrido / total) * 100, 100);
+      document.getElementById("progress").style.width = progresso + "%";
+      document.getElementById("progress-text").innerText = progresso.toFixed(1) + "%";
+    }
+
+    setInterval(atualizarContador, 1000);
+    atualizarContador();
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js");
+    }
+  </script>
+</body>
+</html>
